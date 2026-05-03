@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feliz Cumpleaños ❤️</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;overflow:hidden;font-family:'Georgia',serif;color:#fff;height:100vh;width:100vw}
+#cvHeart{position:fixed;top:0;left:0;z-index:0;pointer-events:none}
+#cvImg  {position:fixed;top:0;left:0;z-index:2;pointer-events:none}
+#cvPetal{position:fixed;top:0;left:0;z-index:3;pointer-events:none}
+#sparkBg{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.spark{position:absolute;border-radius:50%;background:rgba(220,80,100,.55);width:var(--s);height:var(--s);left:var(--l);top:110%;animation:sparkUp var(--d) linear var(--delay) infinite}
+@keyframes sparkUp{to{transform:translateY(-120vh) rotate(360deg);opacity:0}}
+#inicio{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#0a0a0f}
+#inicio h1{font-size:clamp(22px,5vw,38px);font-weight:400;letter-spacing:.08em;color:#f8d7da;text-shadow:0 0 40px rgba(220,80,100,.6);animation:pulso 2.5s ease-in-out infinite}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.55}}
+.btn-start{padding:14px 36px;font-size:15px;font-family:'Georgia',serif;letter-spacing:.12em;border:1px solid rgba(220,80,100,.5);border-radius:50px;background:transparent;color:#f8d7da;cursor:pointer;transition:all .4s;text-transform:uppercase}
+.btn-start:hover{background:rgba(220,80,100,.15);border-color:rgba(220,80,100,.9);box-shadow:0 0 30px rgba(220,80,100,.25)}
+#overlay{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;gap:10px;padding-top:0}
+#nombreEl{font-size:clamp(24px,6vw,48px);font-weight:400;letter-spacing:.1em;color:rgba(255,255,255,.95);text-shadow:0 0 20px rgba(255,180,200,.8);opacity:0;transition:opacity 1s ease}
+#contadorEl{font-size:clamp(11px,2.8vw,15px);letter-spacing:.16em;color:rgba(248,215,218,.45);font-style:italic;opacity:0;transition:opacity 1.2s ease .5s}
+#mensaje{position:fixed;top:0;left:0;right:0;z-index:6;text-align:center;pointer-events:none}
+.falling{display:inline-block;font-size:clamp(22px,5vw,40px);font-family:'Georgia',serif;letter-spacing:.12em;color:#f8d7da;text-shadow:0 0 30px rgba(220,80,100,.7);transform:translateY(-130px);animation:caer 2.4s cubic-bezier(.22,1,.36,1) forwards;margin-top:40px}
+@keyframes caer{to{transform:translateY(0)}}
+.btn-a{position:fixed;z-index:8;display:none;padding:12px 26px;font-size:clamp(11px,3vw,13px);font-family:'Georgia',serif;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(220,80,100,.5);border-radius:50px;background:rgba(10,10,15,.78);color:#f8d7da;cursor:pointer;backdrop-filter:blur(8px);transition:all .4s;pointer-events:all;white-space:nowrap}
+.btn-a:hover{background:rgba(220,80,100,.15);border-color:rgba(220,80,100,.9);box-shadow:0 0 28px rgba(220,80,100,.25)}
+#btnCarta  {bottom:20px;left:50%;transform:translateX(-50%)}
+#btnGaleria{bottom:72px;left:50%;transform:translateX(-50%)}
+#btnPastel {bottom:124px;left:50%;transform:translateX(-50%)}
+
+/* PASTEL MODAL */
+#pastelM{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(8,4,8,.92);backdrop-filter:blur(14px);animation:fadeIn .4s ease}
+.pastel-box{position:relative;width:min(94vw,360px);background:linear-gradient(160deg,#1a0d0f,#0e0608);border:1px solid rgba(220,80,100,.2);border-radius:24px;padding:24px 16px 20px;text-align:center;animation:boxEntrar .5s cubic-bezier(.22,1,.36,1) both}
+.pastel-box h2{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(248,215,218,.4);margin-bottom:14px;font-weight:400}
+/* canvas ocupa todo el ancho de la box, mantiene ratio 320:260 */
+#cvPastel{display:block;width:100%;height:auto;cursor:pointer;touch-action:none;border-radius:8px}
+#fraseBurbuja{min-height:50px;margin-top:14px;font-size:clamp(13px,3.5vw,15px);font-style:italic;color:rgba(248,215,218,.88);line-height:1.75;letter-spacing:.03em;opacity:0;transition:opacity .6s ease;padding:0 6px}
+#fraseBurbuja.vis{opacity:1}
+#pastelHint{margin-top:8px;font-size:10px;letter-spacing:.14em;color:rgba(248,215,218,.22);text-transform:uppercase}
+.pastel-close{position:absolute;top:14px;right:14px;background:rgba(10,6,8,.6);border:1px solid rgba(220,80,100,.2);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:rgba(248,215,218,.45);font-size:13px;cursor:pointer;transition:all .3s}
+.pastel-close:hover{color:#f8d7da;border-color:rgba(220,80,100,.6)}
+
+/* MODALES */
+.modal-overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(10,10,15,.82);backdrop-filter:blur(8px);animation:fadeIn .4s ease;padding:12px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{background:linear-gradient(145deg,#1a0d0f,#120a0c);border:1px solid rgba(220,80,100,.22);border-radius:20px;position:relative;animation:boxEntrar .55s cubic-bezier(.22,1,.36,1) both;max-height:92vh;overflow:hidden}
+@keyframes boxEntrar{from{opacity:0;transform:scale(.88) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-close{position:absolute;top:14px;right:14px;background:rgba(10,10,15,.6);border:1px solid rgba(220,80,100,.2);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:rgba(248,215,218,.5);font-size:14px;cursor:pointer;transition:all .3s;z-index:2}
+.modal-close:hover{color:#f8d7da;border-color:rgba(220,80,100,.6);background:rgba(220,80,100,.15)}
+.carta-inner{padding:46px 32px 36px;width:min(92vw,460px);text-align:center;box-shadow:0 0 60px rgba(180,40,60,.2)}
+@media(max-width:400px){.carta-inner{padding:40px 20px 30px}}
+.carta-deco{font-size:26px;margin-bottom:18px;opacity:.9}
+.carta-inner h2{font-size:clamp(17px,4vw,21px);font-weight:400;letter-spacing:.1em;color:#f8d7da;margin-bottom:22px}
+.carta-inner p{font-size:clamp(13px,3.5vw,15px);line-height:1.9;color:rgba(248,215,218,.75);font-style:italic}
+.galeria-inner{padding:20px 16px 16px;width:min(96vw,600px);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.galeria-inner h2{font-size:13px;font-weight:400;letter-spacing:.18em;color:#f8d7da;text-align:center;margin-bottom:16px;text-transform:uppercase;padding-right:24px}
+.galeria-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(max-width:360px){.galeria-grid{grid-template-columns:repeat(2,1fr);gap:5px}}
+.galeria-foto{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid rgba(220,80,100,.18);cursor:pointer;transition:all .25s}
+.galeria-foto:hover{border-color:rgba(220,80,100,.7);box-shadow:0 0 12px rgba(220,80,100,.3);transform:scale(1.03)}
+.galeria-vacia{grid-column:1/-1;text-align:center;color:rgba(248,215,218,.28);font-size:13px;padding:28px 0;font-style:italic;letter-spacing:.06em}
+#fotoAmp{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(4,2,4,.96);backdrop-filter:blur(18px);animation:fadeIn .25s ease;padding:12px}
+#fotoAmp img{max-width:100%;max-height:80vh;width:auto;height:auto;border-radius:12px;border:1px solid rgba(220,80,100,.2);box-shadow:0 0 50px rgba(180,40,60,.25);object-fit:contain;display:block}
+#visorBar{display:flex;align-items:center;gap:20px;margin-top:16px}
+.visor-btn{background:rgba(220,80,100,.1);border:1px solid rgba(220,80,100,.35);border-radius:50%;width:40px;height:40px;color:#f8d7da;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s;flex-shrink:0}
+.visor-btn:hover{background:rgba(220,80,100,.25);border-color:rgba(220,80,100,.8)}
+#visorIdx{font-size:12px;letter-spacing:.14em;color:rgba(248,215,218,.45);min-width:60px;text-align:center}
+#visorCerrar{position:absolute;top:14px;right:14px;background:rgba(10,6,8,.7);border:1px solid rgba(220,80,100,.25);border-radius:50%;width:34px;height:34px;color:rgba(248,215,218,.6);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s;z-index:2}
+#visorCerrar:hover{background:rgba(220,80,100,.2);color:#f8d7da}
+
+/* PANEL SECRETO */
+#panelS{position:fixed;top:0;right:-360px;width:340px;height:100vh;z-index:50;background:rgba(9,5,7,.97);backdrop-filter:blur(22px);border-left:1px solid rgba(220,80,100,.1);display:flex;flex-direction:column;padding:18px 15px;gap:13px;transition:right .45s cubic-bezier(.22,1,.36,1);overflow-y:auto}
+#panelS.open{right:0}
+.ph{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(220,80,100,.1);padding-bottom:11px}
+.ph h3{font-size:10px;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:#f8d7da}
+.pclose{background:none;border:none;color:rgba(248,215,218,.3);font-size:15px;cursor:pointer;transition:color .3s}
+.pclose:hover{color:#f8d7da}
+.stit{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(248,215,218,.28);border-bottom:1px solid rgba(220,80,100,.07);padding-bottom:4px;margin-top:2px}
+.ctrl{display:flex;flex-direction:column;gap:5px}
+.ctrl label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(248,215,218,.38)}
+.ctrl input[type=text],.ctrl textarea{background:rgba(220,80,100,.04);border:1px solid rgba(220,80,100,.14);border-radius:7px;padding:7px 10px;font-size:12px;font-family:'Georgia',serif;color:#f8d7da;outline:none;transition:border-color .3s;width:100%}
+.ctrl input:focus,.ctrl textarea:focus{border-color:rgba(220,80,100,.48)}
+.ctrl textarea{resize:vertical;min-height:72px;line-height:1.6}
+.ctrl input[type=range]{-webkit-appearance:none;width:100%;height:2px;background:rgba(220,80,100,.18);border-radius:2px;outline:none}
+.ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#dc5064;cursor:pointer;box-shadow:0 0 7px rgba(220,80,100,.5)}
+.baplicar{padding:8px;font-size:9px;font-family:'Georgia',serif;letter-spacing:.16em;text-transform:uppercase;border:1px solid rgba(220,80,100,.32);border-radius:7px;background:rgba(220,80,100,.06);color:#f8d7da;cursor:pointer;transition:all .3s;width:100%}
+.baplicar:hover{background:rgba(220,80,100,.15);border-color:rgba(220,80,100,.65)}
+.dzone{border:1px dashed rgba(220,80,100,.26);border-radius:10px;padding:16px 10px;text-align:center;cursor:pointer;transition:all .3s;background:rgba(220,80,100,.02)}
+.dzone:hover,.dzone.drag{border-color:rgba(220,80,100,.6);background:rgba(220,80,100,.06)}
+.dzone .di{font-size:20px;margin-bottom:4px}
+.dzone p{font-size:10px;color:rgba(248,215,218,.35);line-height:1.5}
+.dzone input{display:none}
+.mtabs{display:flex;gap:4px}
+.mtab{flex:1;padding:6px 3px;font-size:9px;font-family:'Georgia',serif;letter-spacing:.07em;text-transform:uppercase;border:1px solid rgba(220,80,100,.13);border-radius:6px;background:transparent;color:rgba(248,215,218,.28);cursor:pointer;transition:all .3s}
+.mtab.on{border-color:rgba(220,80,100,.62);background:rgba(220,80,100,.1);color:#f8d7da}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.pbtn{aspect-ratio:1;border:1px solid rgba(220,80,100,.1);border-radius:4px;background:rgba(220,80,100,.02);cursor:pointer;font-size:10px;color:rgba(248,215,218,.28);transition:all .25s;display:flex;align-items:center;justify-content:center}
+.pbtn:hover{border-color:rgba(220,80,100,.48);color:#f8d7da;background:rgba(220,80,100,.07)}
+.pbtn.on{border-color:rgba(220,80,100,.78);background:rgba(220,80,100,.14);color:#f8d7da}
+#imgList{display:flex;flex-direction:column;gap:8px}
+/* card de imagen — cabecera siempre visible */
+.icard{background:rgba(220,80,100,.03);border:1px solid rgba(220,80,100,.1);border-radius:10px;overflow:hidden;transition:border-color .3s}
+.icard.vis{border-color:rgba(220,80,100,.35)}
+.icard-head{display:flex;align-items:center;gap:7px;padding:7px 8px;cursor:pointer}
+.icard-head:hover{background:rgba(220,80,100,.05)}
+.ithumb{width:36px;height:36px;object-fit:cover;border-radius:5px;flex-shrink:0}
+.iname{flex:1;font-size:9px;color:rgba(248,215,218,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* badge de movimiento */
+.ibadge{font-size:8px;letter-spacing:.08em;color:rgba(248,215,218,.28);flex-shrink:0;text-transform:uppercase}
+.idel{background:none;border:none;color:rgba(248,215,218,.16);font-size:11px;cursor:pointer;transition:color .3s;flex-shrink:0;padding:2px}
+.idel:hover{color:#f8d7da}
+/* panel expandido por imagen */
+.icard-body{display:none;padding:8px 10px 10px;border-top:1px solid rgba(220,80,100,.08);flex-direction:column;gap:8px}
+.icard.vis .icard-body{display:flex}
+.ilabel{font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:rgba(248,215,218,.3);margin-bottom:2px}
+/* tabs de movimiento por imagen */
+.ianims{display:flex;gap:3px}
+.ianim{flex:1;padding:5px 2px;font-size:8px;font-family:'Georgia',serif;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(220,80,100,.12);border-radius:5px;background:transparent;color:rgba(248,215,218,.25);cursor:pointer;transition:all .3s}
+.ianim.on{border-color:rgba(220,80,100,.6);background:rgba(220,80,100,.1);color:#f8d7da}
+/* cuadrícula de posición por imagen */
+.ipos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.ipos-btn{aspect-ratio:1;border:1px solid rgba(220,80,100,.1);border-radius:4px;background:rgba(220,80,100,.02);cursor:pointer;font-size:9px;color:rgba(248,215,218,.25);transition:all .25s;display:flex;align-items:center;justify-content:center}
+.ipos-btn:hover{border-color:rgba(220,80,100,.45);color:#f8d7da}
+.ipos-btn.on{border-color:rgba(220,80,100,.75);background:rgba(220,80,100,.12);color:#f8d7da}
+/* sliders por imagen */
+.islider{display:flex;flex-direction:column;gap:3px}
+.islider input[type=range]{-webkit-appearance:none;width:100%;height:2px;background:rgba(220,80,100,.18);border-radius:2px;outline:none}
+.islider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:#dc5064;cursor:pointer}
+#fotoList{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.fwrap{position:relative}
+.fthumb{aspect-ratio:1;object-fit:cover;border-radius:5px;border:1px solid rgba(220,80,100,.1);cursor:pointer;transition:all .3s;width:100%}
+.fthumb:hover{border-color:rgba(220,80,100,.42);transform:scale(1.04)}
+.fdel{position:absolute;top:2px;right:2px;background:rgba(9,5,7,.78);border:none;color:rgba(248,215,218,.6);font-size:8px;cursor:pointer;border-radius:50%;width:15px;height:15px;display:flex;align-items:center;justify-content:center}
+.fdel:hover{background:rgba(220,80,100,.5);color:#fff}
+.empty{color:rgba(248,215,218,.2);font-size:9px;font-style:italic;letter-spacing:.04em}
+#kbadge{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:4;font-size:9px;letter-spacing:.16em;color:rgba(248,215,218,.0);pointer-events:none;opacity:0;transition:opacity .5s}
+#kbadge.flash{opacity:1;color:rgba(248,215,218,.18)}
+</style>
+</head>
+<body>
+<div id="sparkBg"></div>
+<canvas id="cvHeart"></canvas>
+<canvas id="cvImg"></canvas>
+<canvas id="cvPetal"></canvas>
+
+<div id="inicio">
+  <h1>Tengo algo para ti</h1>
+  <button class="btn-start" onclick="iniciar()">Comenzar</button>
+</div>
+<div id="overlay">
+  <div id="nombreEl">Sofia</div>
+  <div id="contadorEl"></div>
+</div>
+<div id="mensaje"></div>
+
+<button id="btnCarta"   class="btn-a" onclick="abrirModal('cartaM')">Abrir carta ✦</button>
+<button id="btnGaleria" class="btn-a" onclick="abrirModal('galeriaM')">Ver fotos ♡</button>
+<button id="btnPastel"  class="btn-a" onclick="abrirPastel()">Ver pastel 🎂</button>
+
+<div id="pastelM" onclick="cerrarPastelClick(event)">
+  <div class="pastel-box">
+    <button class="pastel-close" onclick="cerrarPastel()">✕</button>
+    <h2>✦ Toca una vela ✦</h2>
+    <canvas id="cvPastel"></canvas>
+    <div id="fraseBurbuja"></div>
+    <div id="pastelHint">cada vela guarda un deseo</div>
+  </div>
+</div>
+
+<div id="cartaM" class="modal-overlay" onclick="cerrarModal('cartaM',event)">
+  <div class="modal-box carta-inner">
+    <button class="modal-close" onclick="cerrarModal('cartaM')">✕</button>
+    <div class="carta-deco">✦ ♡ ✦</div>
+    <h2>Para ti</h2>
+    <p id="cartaTxt">Hoy es un día muy especial,<br>uno que el universo eligió<br>para traerte al mundo.<br><br>Que este año esté lleno<br>de todo lo que mereces.<br><br>Feliz cumpleaños 🎉</p>
+  </div>
+</div>
+
+<div id="galeriaM" class="modal-overlay" onclick="cerrarModal('galeriaM',event)">
+  <div class="modal-box galeria-inner">
+    <button class="modal-close" onclick="cerrarModal('galeriaM')">✕</button>
+    <h2>♡ Momentos contigo</h2>
+    <div class="galeria-grid" id="galeriaGrid"><p class="galeria-vacia">Agrega fotos desde el panel secreto ✦</p></div>
+  </div>
+</div>
+
+<div id="fotoAmp">
+  <button id="visorCerrar" onclick="cerrarVisor()">✕</button>
+  <img id="fotoGrande" src="" alt="">
+  <div id="visorBar">
+    <button class="visor-btn" onclick="visorNav(-1)">&#8592;</button>
+    <span id="visorIdx">1 / 1</span>
+    <button class="visor-btn" onclick="visorNav(1)">&#8594;</button>
+  </div>
+</div>
+<div id="kbadge">↑↑↓↓←→</div>
+
+<div id="panelS">
+  <div class="ph"><h3>✦ Panel secreto</h3><button class="pclose" onclick="panelClose()">✕</button></div>
+  <div class="stit">Personalización</div>
+  <div class="ctrl"><label>Nombre</label><input type="text" id="cfgN" value="Sofia"></div>
+  <div class="ctrl"><label>Fecha nacimiento (AAAA-MM-DD)</label><input type="text" id="cfgF" value="2000-05-15"></div>
+  <div class="ctrl"><label>Texto de la carta</label><textarea id="cfgC">Hoy es un día muy especial,
+uno que el universo eligió
+para traerte al mundo.
+
+Que este año esté lleno
+de todo lo que mereces.
+
+Feliz cumpleaños 🎉</textarea></div>
+  <button class="baplicar" onclick="aplicar()">✓ Aplicar cambios</button>
+  <div class="stit">Pétalos</div>
+  <div class="ctrl"><label>Cantidad — <span id="pvl">18</span></label><input type="range" id="slPet" min="0" max="40" value="18" oninput="setPetalos(+this.value)"></div>
+  <div class="stit">Imágenes decorativas</div>
+  <div class="dzone" id="dzDeco" onclick="document.getElementById('fiDeco').click()">
+    <div class="di">🖼️</div><p>Agrega imágenes — cada una tiene su propia configuración</p>
+    <input type="file" id="fiDeco" accept="image/*" multiple onchange="cargarDeco(event)">
+  </div>
+  <div id="imgList"><p class="empty">Sin imágenes</p></div>
+  <div class="stit">Galería de fotos</div>
+  <div class="dzone" id="dzFotos" onclick="document.getElementById('fiFotos').click()">
+    <div class="di">📸</div><p>Agrega fotos para la galería</p>
+    <input type="file" id="fiFotos" accept="image/*" multiple onchange="cargarFotos(event)">
+  </div>
+  <div id="fotoList"><p class="empty">Sin fotos aún</p></div>
+</div>
+
+<script>
+'use strict';
+
+/* KONAMI */
+const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight'];
+let ki=0;
+document.addEventListener('keydown',e=>{ki=(e.key===KONAMI[ki])?ki+1:0;if(ki===KONAMI.length){ki=0;panelToggle();}});
+let tc=0,tt=null;
+document.addEventListener('touchstart',e=>{
+  const t=e.touches[0];if(t.clientX<70&&t.clientY<70){tc++;clearTimeout(tt);tt=setTimeout(()=>tc=0,1800);if(tc>=6){tc=0;panelToggle();}}
+},{passive:true});
+function panelToggle(){document.getElementById('panelS').classList.toggle('open');flashBadge();}
+function panelClose(){document.getElementById('panelS').classList.remove('open');}
+function flashBadge(){const b=document.getElementById('kbadge');b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),1400);}
+
+/* CHISPAS */
+(()=>{
+  const bg=document.getElementById('sparkBg');
+  for(let i=0;i<24;i++){const s=document.createElement('div');s.className='spark';const sz=(Math.random()*4+2).toFixed(1)+'px';s.style.cssText=`--s:${sz};--d:${(Math.random()*12+8).toFixed(1)}s;--delay:-${(Math.random()*14).toFixed(1)}s;--l:${(Math.random()*100).toFixed(1)}%;opacity:${(Math.random()*.5+.2).toFixed(2)}`;bg.appendChild(s);}
+})();
+
+/* PÉTALOS */
+const cvP=document.getElementById('cvPetal'),ctxP=cvP.getContext('2d');
+function resizeCvP(){cvP.width=window.innerWidth;cvP.height=window.innerHeight;}
+window.addEventListener('resize',resizeCvP);resizeCvP();
+const PETAL_COLORS=[[210,20,40],[190,10,30],[230,40,55],[170,10,25],[220,60,70],[200,30,45]];
+let petalos=[],petalCount=18;
+function mkPetalObj(){const W=cvP.width,H=cvP.height,color=PETAL_COLORS[Math.floor(Math.random()*PETAL_COLORS.length)];return{x:Math.random()*W,y:-Math.random()*H*.5-20,vx:(Math.random()-.5)*1.2,vy:Math.random()*1.8+.8,rot:Math.random()*Math.PI*2,vrot:(Math.random()-.5)*.06,w:Math.random()*18+10,h:Math.random()*10+6,alpha:Math.random()*.5+.5,wobble:Math.random()*Math.PI*2,wobbleSpeed:Math.random()*.03+.01,color};}
+function initPetalos(n){petalos=[];for(let i=0;i<n;i++){const p=mkPetalObj();p.y=Math.random()*cvP.height;petalos.push(p);}}
+function setPetalos(n){petalCount=n;document.getElementById('pvl').textContent=n;while(petalos.length>n)petalos.pop();while(petalos.length<n){const p=mkPetalObj();p.y=Math.random()*cvP.height;petalos.push(p);}}
+function drawPetalo(p){ctxP.save();ctxP.translate(p.x,p.y);ctxP.rotate(p.rot);ctxP.globalAlpha=p.alpha;const[r,g,b]=p.color;ctxP.beginPath();ctxP.moveTo(0,-p.h/2);ctxP.bezierCurveTo(p.w/2,-p.h/2,p.w/2,p.h/2,0,p.h/2);ctxP.bezierCurveTo(-p.w/2,p.h/2,-p.w/2,-p.h/2,0,-p.h/2);const grad=ctxP.createLinearGradient(-p.w/2,0,p.w/2,0);grad.addColorStop(0,`rgba(${r},${g},${b},0.6)`);grad.addColorStop(.4,`rgba(${Math.min(r+40,255)},${Math.min(g+20,255)},${Math.min(b+20,255)},1)`);grad.addColorStop(1,`rgba(${r},${g},${b},0.7)`);ctxP.fillStyle=grad;ctxP.fill();ctxP.beginPath();ctxP.moveTo(0,-p.h/2);ctxP.lineTo(0,p.h/2);ctxP.strokeStyle=`rgba(${Math.max(r-30,0)},${Math.max(g-10,0)},${Math.max(b-10,0)},0.3)`;ctxP.lineWidth=.6;ctxP.stroke();ctxP.restore();}
+function updatePetalos(){const W=cvP.width,H=cvP.height;ctxP.clearRect(0,0,W,H);if(!petalos.length)return;petalos.forEach(p=>{p.wobble+=p.wobbleSpeed;p.x+=p.vx+Math.sin(p.wobble)*.8;p.y+=p.vy;p.rot+=p.vrot;if(p.y>H+30){const np=mkPetalObj();Object.assign(p,np);}drawPetalo(p);});}
+
+/* CORAZÓN */
+const cv=document.getElementById('cvHeart'),ctx=cv.getContext('2d');
+function resizeCv(){cv.width=window.innerWidth;cv.height=window.innerHeight;buildParticles();if(animDone)drawHeart(1);}
+window.addEventListener('resize',resizeCv);
+function hXY(t){return{x:16*Math.pow(Math.sin(t),3),y:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))};}
+const N=1400;let pts=[];
+function buildParticles(){pts=[];const W=cv.width,H=cv.height,sc=Math.min(W*.78/32,H*.78/30),cx=W/2,cy=H*.38;for(let i=0;i<N;i++){const t=Math.random()*Math.PI*2,h=hXY(t);pts.push({tx:cx+h.x*sc,ty:cy+h.y*sc,x:Math.random()*W,y:Math.random()*H,sz:Math.random()*2.2+.5,al:Math.random()*.6+.4});}}
+function lerp(a,b,t){return a+(b-a)*t;}function ease(t){return t<.5?2*t*t:-1+(4-2*t)*t;}
+let progress=0,animRunning=false,animDone=false,beatT=0;
+function getScale(){const t=beatT,beat=(Math.pow(Math.sin(t*1.8),2)*.5+Math.pow(Math.sin(t*1.8+.8),2)*.3);return 1+beat*.07;}
+function drawHeart(prog){ctx.clearRect(0,0,cv.width,cv.height);const e=ease(Math.min(prog/.85,1)),sc=animDone?getScale():1,cx0=cv.width/2,cy0=cv.height*.38;ctx.save();ctx.translate(cx0,cy0);ctx.scale(sc,sc);ctx.translate(-cx0,-cy0);pts.forEach(p=>{const px=lerp(p.x,p.tx,e),py=lerp(p.y,p.ty,e),rel=(py-(cy0-200))/400,r=Math.round(lerp(230,160,rel)),g=Math.round(lerp(80,20,rel)),b=Math.round(lerp(100,40,rel));ctx.fillStyle=`rgba(${r},${g},${b},${p.al})`;ctx.beginPath();ctx.arc(px,py,p.sz,0,Math.PI*2);ctx.fill();});if(prog>.7){const a=Math.min((prog-.7)/.3,1)*.18,grd=ctx.createRadialGradient(cx0,cy0,0,cx0,cy0,180);grd.addColorStop(0,`rgba(220,80,100,${a})`);grd.addColorStop(1,'transparent');ctx.fillStyle=grd;ctx.fillRect(0,0,cv.width,cv.height);}if(animDone){const glow=Math.max(0,(sc-1)/.07);if(glow>.01){const gr=ctx.createRadialGradient(cx0,cy0,0,cx0,cy0,140);gr.addColorStop(0,`rgba(255,100,120,${glow*.22})`);gr.addColorStop(1,'transparent');ctx.fillStyle=gr;ctx.fillRect(0,0,cv.width,cv.height);}}ctx.restore();}
+function animate(){if(!animRunning)return;if(!animDone){progress+=.008;drawHeart(progress);if(progress<1)requestAnimationFrame(animate);else{animDone=true;document.getElementById('overlay').style.display='flex';setTimeout(()=>{document.getElementById('nombreEl').style.opacity='1';document.getElementById('contadorEl').style.opacity='1';},200);setTimeout(mostrarTexto,1700);beatLoop();}}}
+function beatLoop(){function frame(){beatT+=.035;drawHeart(1);updatePetalos();requestAnimationFrame(frame);}requestAnimationFrame(frame);}
+function iniciar(){document.getElementById('inicio').style.display='none';resizeCv();actualizarContador();initPetalos(18);animRunning=true;animate();iniciarImgAnim();}
+function mostrarTexto(){
+  document.getElementById('mensaje').innerHTML="<div class='falling'>✦ Feliz Cumpleaños ✦</div>";
+  setTimeout(()=>{document.getElementById('btnCarta').style.display='block';document.getElementById('btnGaleria').style.display='block';document.getElementById('btnPastel').style.display='block';},900);
+}
+
+/* MODALES */
+function abrirModal(id){document.getElementById(id).style.display='flex';}
+function cerrarModal(id,e){if(!e||e.target===document.getElementById(id))document.getElementById(id).style.display='none';}
+
+/* CONTADOR */
+let fechaNac=new Date('2000-05-15');
+function actualizarContador(){const hoy=new Date();let edad=hoy.getFullYear()-fechaNac.getFullYear();if(hoy<new Date(hoy.getFullYear(),fechaNac.getMonth(),fechaNac.getDate()))edad--;document.getElementById('contadorEl').textContent=`${edad} años de luz en este mundo ✦`;}
+
+/* ════════════════════════════════════════════
+   PASTEL — canvas lógico 320×260
+   
+   GEOMETRÍA DEL PASTEL (coordenadas lógicas):
+   - Piso inferior: x=60..260  y=148..208   (200×60)
+   - Piso superior: x=100..220 y=86..151    (120×65)
+   - Velas inf (5): base y=148, x distribuidas uniformemente en 60..260
+   - Velas sup (3): base y=86,  x distribuidas uniformemente en 100..220
+   
+   Con estas bases, las velas salen DESDE el tope de cada piso
+   y la llama queda ENCIMA del pastel, no dentro de él.
+════════════════════════════════════════════ */
+const CW=320, CH=260;
+
+// Geometría exacta del pastel
+const PI_x=60, PI_y=148, PI_w=200, PI_h=60, PI_r=14; // piso inferior
+const PS_x=100,PS_y=86,  PS_w=120, PS_h=65, PS_r=12; // piso superior
+
+// Velas: 5 sobre piso inferior, 3 sobre piso superior
+// Las X se calculan distribuyendo uniformemente dentro del ancho de cada piso
+// baseY = tope del piso (vela sale hacia arriba desde ahí)
+const VELA_W=8, VELA_H=22;
+
+function getVelas(){
+  const xs=[], ys=[];
+  for(let i=0;i<5;i++){xs.push(PI_x+PI_w*(i+1)/6);ys.push(PI_y);}
+  for(let i=0;i<3;i++){xs.push(PS_x+PS_w*(i+1)/4);ys.push(PS_y);}
+  return{xs,ys};
+}
+
+const FRASES=[
+  "Siempre recuerda que eres mi persona favorita",
+  "Eres la persona más especial de mi mundo ",
+  "Nunca olvides quien eres y lo que vales",
+  "Tu sonrisa ilumina cada lugar donde estás ",
+  "Gracias por existir y por ser tú ",
+  "Gracias por ser el Geto de mi Gojo",
+  "Eres increíble, no lo olvides nunca ",
+  "Este año todo va ha salir bien",
+];
+const NUM_VELAS=8;
+let velas=[], pastelAnimId=null;
+
+const cvC=document.getElementById('cvPastel');
+const ctxC=cvC.getContext('2d');
+// Fijar resolución interna UNA sola vez
+cvC.width=CW; cvC.height=CH;
+
+function initVelas(){
+  const shuffled=[...FRASES].sort(()=>Math.random()-.5);
+  velas=Array.from({length:NUM_VELAS},(_,i)=>({encendida:true,frase:shuffled[i%shuffled.length],llamaT:Math.random()*Math.PI*2,chispas:[]}));
+}
+
+/* helpers */
+function rrPath(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath();}
+function fillRR(c,x,y,w,h,r,fill){rrPath(c,x,y,w,h,r);c.fillStyle=fill;c.fill();}
+function grad(c,x1,y1,x2,y2,stops){const g=c.createLinearGradient(x1,y1,x2,y2);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g;}
+
+function dibujarPastel(){
+  ctxC.clearRect(0,0,CW,CH);
+
+  // Plato/sombra
+  ctxC.save();ctxC.beginPath();ctxC.ellipse(CW/2,213,108,12,0,0,Math.PI*2);ctxC.fillStyle='rgba(220,80,100,.1)';ctxC.fill();ctxC.restore();
+
+  // Piso inferior
+  fillRR(ctxC,PI_x,PI_y,PI_w,PI_h,PI_r,grad(ctxC,PI_x,PI_y,PI_x,PI_y+PI_h,['#8b1a2a','#c0394e','#8b1a2a']));
+  // franja crema
+  ctxC.save();rrPath(ctxC,PI_x,PI_y,PI_w,13,0);ctxC.fillStyle='rgba(255,220,200,.22)';ctxC.fill();ctxC.restore();
+  // bolitas
+  for(let i=0;i<8;i++){ctxC.beginPath();ctxC.arc(PI_x+22+i*22,PI_y+12,3.5,0,Math.PI*2);ctxC.fillStyle=i%2===0?'rgba(255,180,160,.8)':'rgba(255,255,255,.5)';ctxC.fill();}
+
+  // Piso superior
+  fillRR(ctxC,PS_x,PS_y,PS_w,PS_h,PS_r,grad(ctxC,PS_x,PS_y,PS_x,PS_y+PS_h,['#a01f34','#d94460','#a01f34']));
+  ctxC.save();rrPath(ctxC,PS_x,PS_y,PS_w,11,0);ctxC.fillStyle='rgba(255,220,200,.18)';ctxC.fill();ctxC.restore();
+  // corazón deco
+  dibujarCorazonDeco(ctxC,CW/2,PS_y+PS_h*.58,8);
+
+  // Velas
+  const{xs,ys}=getVelas();
+  velas.forEach((v,i)=>dibujarVela(v,xs[i],ys[i]));
+
+  // Chispas
+  velas.forEach(v=>{
+    v.chispas=v.chispas.filter(c=>{c.x+=c.vx;c.y+=c.vy;c.vy+=.15;c.life-=.025;if(c.life<=0)return false;
+      ctxC.save();ctxC.globalAlpha=c.life;ctxC.beginPath();ctxC.arc(c.x,c.y,c.r,0,Math.PI*2);ctxC.fillStyle=c.color;ctxC.fill();ctxC.restore();return true;});
+  });
+}
+
+function dibujarVela(v,x,baseY){
+  const top=baseY-VELA_H;
+  // cuerpo
+  const gc=ctxC.createLinearGradient(x-VELA_W/2,0,x+VELA_W/2,0);
+  gc.addColorStop(0,'#f5c2cc');gc.addColorStop(.5,'#fff0f3');gc.addColorStop(1,'#f5c2cc');
+  ctxC.beginPath();ctxC.roundRect(x-VELA_W/2,top,VELA_W,VELA_H,3);ctxC.fillStyle=gc;ctxC.fill();
+  // cera
+  ctxC.beginPath();ctxC.ellipse(x,baseY,VELA_W/2+1,3.5,0,0,Math.PI*2);ctxC.fillStyle='rgba(245,194,204,.6)';ctxC.fill();
+  // pabilo
+  ctxC.beginPath();ctxC.moveTo(x,top);ctxC.lineTo(x,top-6);ctxC.strokeStyle='#4a2a1a';ctxC.lineWidth=1.2;ctxC.stroke();
+
+  if(v.encendida){
+    v.llamaT+=.08;
+    const wb=Math.sin(v.llamaT)*2,fh=14+Math.sin(v.llamaT*1.3)*3;
+    // halo
+    const halo=ctxC.createRadialGradient(x,top-8,0,x,top-8,16);halo.addColorStop(0,'rgba(255,200,80,.2)');halo.addColorStop(1,'transparent');ctxC.fillStyle=halo;ctxC.fillRect(x-18,top-22,36,30);
+    // llama roja
+    ctxC.beginPath();ctxC.moveTo(x,top);ctxC.bezierCurveTo(x+4+wb,top-fh*.4,x+3+wb,top-fh*.85,x+wb*.5,top-fh);ctxC.bezierCurveTo(x-3+wb,top-fh*.85,x-4+wb,top-fh*.4,x,top);ctxC.fillStyle='rgba(220,60,40,.9)';ctxC.fill();
+    // naranja
+    ctxC.beginPath();ctxC.moveTo(x,top-2);ctxC.bezierCurveTo(x+2.5+wb*.7,top-fh*.4,x+2+wb*.7,top-fh*.75,x+wb*.4,top-fh+3);ctxC.bezierCurveTo(x-2+wb*.7,top-fh*.75,x-2.5+wb*.7,top-fh*.4,x,top-2);ctxC.fillStyle='rgba(255,140,20,.95)';ctxC.fill();
+    // núcleo
+    ctxC.beginPath();ctxC.moveTo(x,top-3);ctxC.bezierCurveTo(x+1.2,top-fh*.45,x+1,top-fh*.65,x+wb*.2,top-fh+5);ctxC.bezierCurveTo(x-1,top-fh*.65,x-1.2,top-fh*.45,x,top-3);ctxC.fillStyle='rgba(255,240,120,1)';ctxC.fill();
+    // chispa
+    if(Math.random()<.04)v.chispas.push({x:x+wb,y:top-fh,vx:(Math.random()-.5)*1.5,vy:-(Math.random()*2+1),r:Math.random()*1.5+.5,life:1,color:`hsl(${30+Math.random()*30},100%,65%)`});
+  } else {
+    // humo
+    const hT=Date.now()/1000;
+    for(let s=0;s<3;s++){ctxC.beginPath();ctxC.arc(x+Math.sin(hT*2+s)*3,top-6-s*8,3+s,0,Math.PI*2);ctxC.fillStyle=`rgba(200,200,200,${.12-s*.03})`;ctxC.fill();}
+  }
+}
+
+function dibujarCorazonDeco(c,x,y,s){c.save();c.translate(x,y);c.scale(s/16,s/16);c.beginPath();for(let t=0;t<Math.PI*2;t+=.05){const hx=16*Math.pow(Math.sin(t),3),hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));t<.05?c.moveTo(hx,hy):c.lineTo(hx,hy);}c.fillStyle='rgba(255,150,170,.7)';c.fill();c.restore();}
+
+function pastelLoop(){dibujarPastel();pastelAnimId=requestAnimationFrame(pastelLoop);}
+
+function abrirPastel(){
+  initVelas();
+  document.getElementById('fraseBurbuja').textContent='';
+  document.getElementById('fraseBurbuja').classList.remove('vis');
+  document.getElementById('pastelHint').style.opacity='1';
+  document.getElementById('pastelM').style.display='flex';
+  if(!pastelAnimId)pastelLoop();
+}
+function cerrarPastel(){document.getElementById('pastelM').style.display='none';cancelAnimationFrame(pastelAnimId);pastelAnimId=null;}
+function cerrarPastelClick(e){if(e.target===document.getElementById('pastelM'))cerrarPastel();}
+
+/* ════════════════════════════════════════════
+   DETECCIÓN DE VELAS — coordenadas escaladas
+   
+   El canvas tiene resolución interna CW×CH=320×260
+   pero CSS lo muestra al ancho de la box (max ~360px).
+   
+   Fórmula:
+     logicX = (clientX - rect.left)  * (CW / rect.width)
+     logicY = (clientY - rect.top)   * (CH / rect.height)
+   
+   Área de toque de cada vela:
+     X: ±14px alrededor de xs[i]
+     Y: desde baseY-VELA_H-14 hasta baseY+4
+        (cubre todo el cuerpo + llama)
+════════════════════════════════════════════ */
+function clientACanvas(cx,cy){
+  const r=cvC.getBoundingClientRect();
+  return{lx:(cx-r.left)*(CW/r.width), ly:(cy-r.top)*(CH/r.height)};
+}
+
+function intentarApagar(lx,ly){
+  const{xs,ys}=getVelas();
+  for(let i=0;i<NUM_VELAS;i++){
+    if(!velas[i].encendida)continue;
+    const x=xs[i], baseY=ys[i];
+    const top=baseY-VELA_H;
+    // toca si está en el rectángulo que abarca cuerpo+llama
+    if(lx>=x-14 && lx<=x+14 && ly>=top-16 && ly<=baseY+4){
+      apagar(i,x,baseY);return;
+    }
+  }
+}
+
+function apagar(i,x,baseY){
+  velas[i].encendida=false;
+  for(let k=0;k<20;k++){
+    velas[i].chispas.push({x,y:baseY-VELA_H-4,vx:(Math.random()-.5)*4,vy:-(Math.random()*4+1),r:Math.random()*2+.8,life:1,color:`hsl(${20+Math.random()*40},100%,${60+Math.random()*20}%)`});
+  }
+  const fb=document.getElementById('fraseBurbuja');
+  fb.classList.remove('vis');void fb.offsetWidth;
+  setTimeout(()=>{fb.textContent=`"${velas[i].frase}"`;fb.classList.add('vis');},80);
+  document.getElementById('pastelHint').style.opacity='0';
+}
+
+cvC.addEventListener('click',e=>{const{lx,ly}=clientACanvas(e.clientX,e.clientY);intentarApagar(lx,ly);});
+cvC.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  const t=e.touches[0];const{lx,ly}=clientACanvas(t.clientX,t.clientY);intentarApagar(lx,ly);
+},{passive:false});
+
+/* ════════════════════════════════════════════════
+   PERSISTENCIA — IndexedDB
+   Sin límite de tamaño. Cada foto/imagen deco
+   se guarda como registro individual.
+   La config (nombre, fecha, carta) va en un
+   objectStore separado de tipo key-value.
+════════════════════════════════════════════════ */
+let DB = null;
+
+function abrirDB(){
+  return new Promise((res,rej)=>{
+    const req = indexedDB.open('cumpleDB', 2);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains('fotos'))
+        db.createObjectStore('fotos', {keyPath:'id'});
+      if(!db.objectStoreNames.contains('decos'))
+        db.createObjectStore('decos', {keyPath:'id'});
+      if(!db.objectStoreNames.contains('cfg'))
+        db.createObjectStore('cfg', {keyPath:'k'});
+    };
+    req.onsuccess = e => { DB=e.target.result; res(DB); };
+    req.onerror   = () => rej();
+  });
+}
+
+function dbPut(store, obj){
+  return new Promise((res,rej)=>{
+    const tx = DB.transaction(store,'readwrite');
+    tx.objectStore(store).put(obj);
+    tx.oncomplete = res;
+    tx.onerror    = rej;
+  });
+}
+function dbDel(store, id){
+  return new Promise((res,rej)=>{
+    const tx = DB.transaction(store,'readwrite');
+    tx.objectStore(store).delete(id);
+    tx.oncomplete = res;
+    tx.onerror    = rej;
+  });
+}
+function dbGetAll(store){
+  return new Promise((res,rej)=>{
+    const tx  = DB.transaction(store,'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => res(req.result);
+    req.onerror   = rej;
+  });
+}
+
+// Comprime imagen base64 → JPEG más pequeño
+function comprimirImg(src, maxW=900, calidad=0.75){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement('canvas');
+      let w=img.width, h=img.height;
+      if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}
+      canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      res(canvas.toDataURL('image/jpeg',calidad));
+    };
+    img.src=src;
+  });
+}
+
+/* — Config — */
+async function guardarCfg(){
+  if(!DB) return;
+  const vals=[
+    {k:'nombre', v:document.getElementById('cfgN').value},
+    {k:'fecha',  v:document.getElementById('cfgF').value},
+    {k:'carta',  v:document.getElementById('cfgC').value},
+  ];
+  for(const o of vals) await dbPut('cfg', o);
+}
+
+/* — Fotos de galería — */
+async function guardarFoto(foto){
+  if(!DB) return;
+  await dbPut('fotos', foto);
+}
+async function borrarFotoDB(id){
+  if(!DB) return;
+  await dbDel('fotos', id);
+}
+
+/* — Imágenes deco — */
+async function guardarDecoDB(im){
+  if(!DB) return;
+  await dbPut('decos', {id:im.id, src:im.img.src, nombre:im.nombre,
+    anim:im.anim, pos:im.pos, opac:im.opac, tam:im.tam, phase:im.phase});
+}
+async function borrarDecoDB(id){
+  if(!DB) return;
+  await dbDel('decos', id);
+}
+async function actualizarDecoDB(im){
+  await guardarDecoDB(im);
+}
+
+/* — Carga inicial — */
+async function cargarDesdeStorage(){
+  try { await abrirDB(); } catch(e){ console.warn('IndexedDB no disponible'); return; }
+
+  // Config
+  try{
+    const rows = await dbGetAll('cfg');
+    const cfg  = Object.fromEntries(rows.map(r=>[r.k,r.v]));
+    if(cfg.nombre){ document.getElementById('cfgN').value=cfg.nombre; document.getElementById('nombreEl').textContent=cfg.nombre; }
+    if(cfg.fecha) { document.getElementById('cfgF').value=cfg.fecha;  fechaNac=new Date(cfg.fecha); }
+    if(cfg.carta) { document.getElementById('cfgC').value=cfg.carta;  document.getElementById('cartaTxt').innerHTML=cfg.carta.replace(/\n/g,'<br>'); }
+  }catch(e){}
+
+  // Fotos
+  try{
+    const rows = await dbGetAll('fotos');
+    fotos = rows;
+    if(fotos.length) renderFotos();
+  }catch(e){}
+
+  // Decos
+  try{
+    const rows = await dbGetAll('decos');
+    for(const d of rows){
+      await new Promise(res=>{
+        const img=new Image();
+        img.onload=()=>{
+          imgs.push({id:d.id,img,nombre:d.nombre,anim:d.anim,pos:d.pos,
+            opac:d.opac,tam:d.tam,phase:d.phase,open:false});
+          res();
+        };
+        img.src=d.src;
+      });
+    }
+    if(imgs.length) renderImgList();
+  }catch(e){}
+}
+
+/* GALERÍA */
+let fotos=[],visorIdx=0;
+function cargarFotos(e){
+  [...e.target.files].forEach(f=>{
+    const r=new FileReader();
+    r.onload=async ev=>{
+      const src=await comprimirImg(ev.target.result, 900, 0.75);
+      const foto={id:Date.now()+Math.random(), src};
+      fotos.push(foto);
+      renderFotos();
+      guardarFoto(foto);
+    };
+    r.readAsDataURL(f);
+  });
+  e.target.value='';
+}
+function renderFotos(){
+  document.getElementById('fotoList').innerHTML=fotos.length?fotos.map(f=>`<div class="fwrap"><img class="fthumb" src="${f.src}" onclick="abrirVisor('${f.id}')"><button class="fdel" onclick="delFoto('${f.id}')">✕</button></div>`).join(''):'<p class="empty">Sin fotos aún</p>';
+  document.getElementById('galeriaGrid').innerHTML=fotos.length?fotos.map(f=>`<img class="galeria-foto" src="${f.src}" onclick="abrirVisor('${f.id}')" loading="lazy">`).join(''):'<p class="galeria-vacia">Agrega fotos desde el panel secreto ✦</p>';
+}
+function delFoto(id){
+  fotos=fotos.filter(f=>String(f.id)!==String(id));
+  renderFotos();
+  borrarFotoDB(id);
+}
+function abrirVisor(id){const idx=fotos.findIndex(f=>String(f.id)===String(id));if(idx<0)return;visorIdx=idx;mostrarVisor();document.getElementById('fotoAmp').style.display='flex';document.getElementById('galeriaM').style.display='none';}
+function mostrarVisor(){document.getElementById('fotoGrande').src=fotos[visorIdx].src;document.getElementById('visorIdx').textContent=`${visorIdx+1} / ${fotos.length}`;document.getElementById('visorBar').style.display=fotos.length>1?'flex':'none';}
+function visorNav(dir){visorIdx=(visorIdx+dir+fotos.length)%fotos.length;mostrarVisor();}
+function cerrarVisor(){document.getElementById('fotoAmp').style.display='none';}
+(()=>{let sx=0;const el=document.getElementById('fotoAmp');el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});el.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50&&fotos.length>1)visorNav(dx<0?1:-1);},{passive:true});})();
+const dzF=document.getElementById('dzFotos');dzF.addEventListener('dragover',e=>{e.preventDefault();dzF.classList.add('drag')});dzF.addEventListener('dragleave',()=>dzF.classList.remove('drag'));dzF.addEventListener('drop',e=>{e.preventDefault();dzF.classList.remove('drag');if(e.dataTransfer.files.length)cargarFotos({target:{files:e.dataTransfer.files,value:''}});});
+
+/* PERSONALIZACIÓN */
+function aplicar(){
+  const n=document.getElementById('cfgN').value.trim()||'Tú',f=document.getElementById('cfgF').value.trim(),c=document.getElementById('cfgC').value.trim();
+  document.getElementById('nombreEl').textContent=n;
+  if(f){fechaNac=new Date(f);if(animDone)actualizarContador();}
+  if(c)document.getElementById('cartaTxt').innerHTML=c.replace(/\n/g,'<br>');
+  guardarCfg();
+  panelClose();
+}
+
+// Cargar todo al arrancar
+cargarDesdeStorage();
+
+/* ════════════════════════════════════════════════════
+   IMÁGENES DECO — configuración individual por imagen
+   
+   Cada imagen guarda:
+     anim  : 'quieta' | 'flotar' | 'girar' | 'pulsar'
+     pos   : clave de 9 posiciones ('tl','tc',...,'br')
+     opac  : 0..1
+     tam   : px lógicos
+     phase : fase aleatoria para que no sincronicen
+   
+   Se dibujan todas en un solo canvas, cada una con
+   su propia transformación.
+════════════════════════════════════════════════════ */
+const cvI=document.getElementById('cvImg'),ctxI=cvI.getContext('2d');
+let imgs=[];
+function resizeCvI(){cvI.width=window.innerWidth;cvI.height=window.innerHeight;}
+window.addEventListener('resize',resizeCvI);resizeCvI();
+let imgAnimId=null,imgT=0;
+
+function iniciarImgAnim(){
+  if(imgAnimId)return;
+  function loop(){imgT+=.016;dibujarImgs();imgAnimId=requestAnimationFrame(loop);}
+  imgAnimId=requestAnimationFrame(loop);
+}
+
+function cargarDeco(e){
+  [...e.target.files].forEach(f=>{
+    const r=new FileReader();
+    r.onload=async ev=>{
+      const src=await comprimirImg(ev.target.result, 600, 0.70);
+      const img=new Image();
+      img.onload=()=>{
+        const im={id:Date.now()+Math.random(),img,nombre:f.name,
+          anim:'flotar',pos:'cc',opac:.45,tam:160,
+          phase:Math.random()*Math.PI*2,open:false};
+        imgs.push(im);
+        renderImgList();
+        guardarDecoDB(im);
+      };
+      img.src=src;
+    };
+    r.readAsDataURL(f);
+  });
+  e.target.value='';
+}
+
+const ANIM_LABELS={quieta:'● Quieta',flotar:'〜 Flotar',girar:'↻ Girar',pulsar:'❤ Pulsar'};
+const POS_ICONS={tl:'↖',tc:'↑',tr:'↗',ml:'←',cc:'✦',mr:'→',bl:'↙',bc:'↓',br:'↘'};
+const POS_KEYS=['tl','tc','tr','ml','cc','mr','bl','bc','br'];
+
+function renderImgList(){
+  const el=document.getElementById('imgList');
+  if(!imgs.length){el.innerHTML='<p class="empty">Sin imágenes</p>';return;}
+  el.innerHTML=imgs.map(im=>{
+    const animBtns=Object.entries(ANIM_LABELS).map(([k,v])=>
+      `<button class="ianim${im.anim===k?' on':''}" onclick="setImgAnim(${im.id},'${k}',this)">${v}</button>`).join('');
+    const posBtns=POS_KEYS.map(k=>
+      `<button class="ipos-btn${im.pos===k?' on':''}" onclick="setImgPos(${im.id},'${k}',this)">${POS_ICONS[k]}</button>`).join('');
+    return `
+    <div class="icard${im.open?' vis':''}" id="icard_${im.id}">
+      <div class="icard-head" onclick="toggleImgCard(${im.id})">
+        <img class="ithumb" src="${im.img.src}">
+        <span class="iname">${im.nombre}</span>
+        <span class="ibadge">${ANIM_LABELS[im.anim]}</span>
+        <button class="idel" onclick="delImg(event,${im.id})">✕</button>
+      </div>
+      <div class="icard-body">
+        <div>
+          <div class="ilabel">Movimiento</div>
+          <div class="ianims">${animBtns}</div>
+        </div>
+        <div>
+          <div class="ilabel">Posición en pantalla</div>
+          <div class="ipos-grid">${posBtns}</div>
+        </div>
+        <div class="islider">
+          <div class="ilabel">Opacidad — <span id="iopac_${im.id}">${Math.round(im.opac*100)}</span>%</div>
+          <input type="range" min="5" max="100" value="${Math.round(im.opac*100)}" oninput="setImgOpac(${im.id},+this.value)">
+        </div>
+        <div class="islider">
+          <div class="ilabel">Tamaño — <span id="itam_${im.id}">${im.tam}</span>px</div>
+          <input type="range" min="30" max="500" value="${im.tam}" oninput="setImgTam(${im.id},+this.value)">
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleImgCard(id){
+  const im=imgs.find(i=>i.id===id);if(!im)return;im.open=!im.open;renderImgList();
+}
+function setImgAnim(id,anim){
+  const im=imgs.find(i=>i.id===id);if(!im)return;im.anim=anim;renderImgList();actualizarDecoDB(im);
+}
+function setImgPos(id,pos){
+  const im=imgs.find(i=>i.id===id);if(!im)return;im.pos=pos;renderImgList();actualizarDecoDB(im);
+}
+function setImgOpac(id,v){
+  const im=imgs.find(i=>i.id===id);if(!im)return;im.opac=v/100;
+  const el=document.getElementById(`iopac_${id}`);if(el)el.textContent=v;
+  actualizarDecoDB(im);
+}
+function setImgTam(id,v){
+  const im=imgs.find(i=>i.id===id);if(!im)return;im.tam=v;
+  const el=document.getElementById(`itam_${id}`);if(el)el.textContent=v;
+  actualizarDecoDB(im);
+}
+function delImg(e,id){
+  e.stopPropagation();imgs=imgs.filter(i=>i.id!==id);renderImgList();borrarDecoDB(id);
+}
+
+/* Calcula el offset de animación para una imagen individual */
+function animOffsetImg(im){
+  const t=imgT+im.phase;
+  switch(im.anim){
+    case'quieta': return{x:0,y:0,r:0,s:1};
+    case'flotar': return{x:Math.sin(t*.8)*12,y:Math.sin(t*.5)*18,r:Math.sin(t*.3)*.04,s:1};
+    case'girar':  return{x:0,y:0,r:t*.4,s:1};
+    case'pulsar': return{x:0,y:0,r:0,s:1+Math.sin(t*1.5)*.12};
+  }
+  return{x:0,y:0,r:0,s:1};
+}
+
+/* Convierte clave de posición a coordenadas de centro de la imagen */
+function calcCentro(posKey,dW,dH,W,H){
+  const p=28;
+  const map={
+    tl:[p+dW/2,        p+dH/2],
+    tc:[W/2,           p+dH/2],
+    tr:[W-p-dW/2,      p+dH/2],
+    ml:[p+dW/2,        H/2],
+    cc:[W/2,           H/2],
+    mr:[W-p-dW/2,      H/2],
+    bl:[p+dW/2,        H-p-dH/2],
+    bc:[W/2,           H-p-dH/2],
+    br:[W-p-dW/2,      H-p-dH/2],
+  };
+  return map[posKey]||[W/2,H/2];
+}
+
+function dibujarImgs(){
+  ctxI.clearRect(0,0,cvI.width,cvI.height);
+  if(!imgs.length)return;
+  const W=cvI.width,H=cvI.height;
+  // Escalar el tamaño según el ancho real de pantalla.
+  // El slider usa 1280px como referencia de escritorio.
+  // En móvil (ej. 390px) la imagen baja proporcionalmente.
+  const escala=Math.min(W,H)/Math.min(1280,Math.max(W,H));
+  imgs.forEach(im=>{
+    const ratio=im.img.naturalWidth/im.img.naturalHeight;
+    const dW=im.tam*escala, dH=dW/ratio;
+    const[cx,cy]=calcCentro(im.pos,dW,dH,W,H);
+    const off=animOffsetImg(im);
+    ctxI.save();
+    ctxI.globalAlpha=im.opac;
+    ctxI.translate(cx+off.x, cy+off.y);
+    ctxI.rotate(off.r);
+    ctxI.scale(off.s,off.s);
+    ctxI.drawImage(im.img,-dW/2,-dH/2,dW,dH);
+    ctxI.restore();
+  });
+}
+
+const dzD=document.getElementById('dzDeco');
+dzD.addEventListener('dragover',e=>{e.preventDefault();dzD.classList.add('drag')});
+dzD.addEventListener('dragleave',()=>dzD.classList.remove('drag'));
+dzD.addEventListener('drop',e=>{e.preventDefault();dzD.classList.remove('drag');if(e.dataTransfer.files.length)cargarDeco({target:{files:e.dataTransfer.files,value:''}});});
+</script>
+</body>
+</html>
